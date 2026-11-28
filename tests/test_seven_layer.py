@@ -190,6 +190,23 @@ def test_actor_nproc_follows_profile_and_n5_is_selectable_but_needs_eight_gpus(t
         execute.run(tmp_path, "image", [0, 1, 2, 3], ["N5"], None, None, None)
 
 
+def test_stop_owned_container_uses_portable_docker_flag(monkeypatch):
+    import subprocess
+    import types
+
+    execute = load_execute()
+    calls = []
+
+    def fake(command, **kwargs):
+        calls.append(command)
+        stdout = "run-1\n" if command[1] == "inspect" else ""
+        return types.SimpleNamespace(returncode=0, stdout=stdout, stderr="")
+
+    monkeypatch.setattr(subprocess, "run", fake)
+    execute.stop_owned_container("cid", "run-1", timeout=7)
+    assert calls[-1] == ["docker", "stop", "-t", "7", "cid"]
+
+
 def test_per_gpu_locks_allow_disjoint_pools_and_block_overlap_and_legacy(tmp_path):
     import contextlib
     import fcntl
