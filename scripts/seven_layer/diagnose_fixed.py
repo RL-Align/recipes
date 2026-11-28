@@ -94,11 +94,18 @@ def main():
     if len(set(args.gpus)) != len(args.gpus) or any(g not in range(8) for g in args.gpus):
         raise ValueError("select unique physical GPU ordinals in 0..7")
     re.compile(args.pattern)
-    src = source / args.group / args.dataset
-    checkpoint = src / f"checkpoint-v{args.version}"
-    policy = src / f"update-{args.version}" / f"policy-v{args.version}.pt"
-    source_verification = src / f"v{args.version}-fixed-actor" / "verification.json"
-    for path in (source / "provenance.json", checkpoint, policy, source_verification):
+    if args.version == 0:
+        # Original-weight fixed scoring: no checkpoint; the actor re-exports policy-v0 itself.
+        checkpoint = policy = None
+        source_verification = source / args.group / "fixed-rollout" / "verification.json"
+        required = (source / "provenance.json", source_verification)
+    else:
+        src = source / args.group / args.dataset
+        checkpoint = src / f"checkpoint-v{args.version}"
+        policy = src / f"update-{args.version}" / f"policy-v{args.version}.pt"
+        source_verification = src / f"v{args.version}-fixed-actor" / "verification.json"
+        required = (source / "provenance.json", checkpoint, policy, source_verification)
+    for path in required:
         if not path.exists():
             raise FileNotFoundError(path)
     runs = work / "runs-N"
@@ -136,9 +143,13 @@ def main():
         base.mkdir()
         actor = base / "fixed-actor"
         rollout = base / "fixed-rollout"
-        launch(
-            work, root, rows, image, profile, "actor-audit", actor, version=args.version, resume=checkpoint
-        )
+        if args.version == 0:
+            launch(work, root, rows, image, profile, "actor-score", actor)
+            policy = actor / "policy-v0.pt"
+        else:
+            launch(
+                work, root, rows, image, profile, "actor-audit", actor, version=args.version, resume=checkpoint
+            )
         if args.routed_dump_m:
             os.environ["RLK_ROUTED_ROWS_DUMP_DIR"] = "/outputs/routed-rows"
             os.environ["RLK_ROUTED_ROWS_DUMP_M"] = str(args.routed_dump_m)
@@ -146,11 +157,12 @@ def main():
             work, root, rows, image, rollout_profile, "rollout-score", rollout, version=args.version, policy=policy
         )
         verification_error = None
+        verdict_dir = rollout if args.version == 0 else actor
         try:
-            verify(work, root, image, rollout_profile, actor, rollout, policy, actor)
+            verify(work, root, image, rollout_profile, actor, rollout, policy, verdict_dir)
         except RuntimeError as e:
             verification_error = str(e)  # FAIL is the expected reproduction
-        diag = json.loads((actor / "verification.json").read_text())
+        diag = json.loads((verdict_dir / "verification.json").read_text())
         source_diag = json.loads(source_verification.read_text())
         a, b = mismatches(source_diag), mismatches(diag)
         write(
