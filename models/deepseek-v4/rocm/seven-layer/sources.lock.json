@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "scope": "AMD N4/N5 single-node rebuild: RL-Kernel dsv4-rocm 363686d1 (#863, #866 merged) and RL-Align/verl main 31290b9a (#5, #6 merged). N1-N3 historical acceptance used the kernel/verl pins in historical_n1n3; this lock carries no GPU acceptance claim by itself.",
+  "scope": "AMD N4/N5 single-node rebuild: RL-Kernel 6ed557bb (dsv4-rocm 363686d1 + gfx942 fixed wq_a|wkv / TP1 wo_b rollout GEMM) and RL-Align/verl main 31290b9a (#5, #6 merged). N1-N3 historical acceptance used the kernel/verl pins in historical_n1n3; this lock carries no GPU acceptance claim by itself.",
   "base_image": {
     "tag": "vensenmu/rl-kernel:pr711-grpo-stress",
     "reference": "vensenmu/rl-kernel@sha256:f3bf76c2d3863bf5b3f6a912d106a6eb2042ad9898c54f60b1e9015d6aeb225f",
@@ -11,9 +11,11 @@
   "recipe_base": "b92df81ca240cba55649aed625e173d6b2d607f2",
   "kernel": {
     "base": "522962d7b61fb70fb5302ccb863c44563a4fe258",
-    "commit": "363686d13c870bf65e62b6224c92bd40395f8ab0",
-    "tree": "dd5e4fa9f256ff5bfe98ee75784cbf6ffa49cb1f",
-    "branch": "dsv4-rocm"
+    "commit": "6ed557bb460739d64f23e2369ea6e95fb8345d08",
+    "tree": "0f109a3919dbf2fd89327e22e8cee3e1dd3b3fec",
+    "branch": "xh/dsv4-gfx942-fixed-attn-input-proj",
+    "parent": "363686d13c870bf65e62b6224c92bd40395f8ab0",
+    "change": "One commit on dsv4-rocm 363686d1: rollout fused wq_a|wkv (all TP) and TP1 wo_b use the actor's original-checkpoint CK no-split-K GEMM instead of AITER cu_num-tuned bpreshuffle (MI308X N1 fixed parity)."
   },
   "verl": {
     "base": "c949a35c66d6663dee6cf396e40e4d8ce498c842",
