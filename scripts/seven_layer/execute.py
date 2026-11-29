@@ -86,7 +86,6 @@ def stop_owned_container(cid, owner, timeout=15):
     if inspected.stdout.strip() != owner:
         raise RuntimeError("refusing to stop a container whose ownership label differs")
     stopped = subprocess.run(
-        # -t is accepted by every Docker CLI; --timeout only exists in newer releases.
         ["docker", "stop", "-t", str(timeout), cid], text=True, capture_output=True
     )
     if stopped.returncode and "no such container" not in stopped.stderr.lower():

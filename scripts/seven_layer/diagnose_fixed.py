@@ -95,7 +95,6 @@ def main():
         raise ValueError("select unique physical GPU ordinals in 0..7")
     re.compile(args.pattern)
     if args.version == 0:
-        # Original-weight fixed scoring: no checkpoint; the actor re-exports policy-v0 itself.
         checkpoint = policy = None
         source_verification = source / args.group / "fixed-rollout" / "verification.json"
         required = (source / "provenance.json", source_verification)

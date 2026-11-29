@@ -10,12 +10,7 @@ class ResourceConflict(RuntimeError):
 
 
 class UnattributableExit(RuntimeError):
-    """A GPU process is exiting and its cgroup no longer names its container.
-
-    On cgroup v1, /proc/<pid>/cgroup shows "/" once PF_EXITING is set, while KFD still
-    lists the PID until its memory is released. Callers treat this as bounded observation
-    instability, never as an accepted process.
-    """
+    """Exiting PID still in KFD but cgroup cleared (cgroup v1); treat as observation instability."""
 
 
 PF_EXITING = 0x4
