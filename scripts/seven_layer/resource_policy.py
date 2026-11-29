@@ -9,6 +9,18 @@ class ResourceConflict(RuntimeError):
     """Stop this experiment when external activity conflicts with its devices."""
 
 
+class UnattributableExit(RuntimeError):
+    """A GPU process is exiting and its cgroup no longer names its container.
+
+    On cgroup v1, /proc/<pid>/cgroup shows "/" once PF_EXITING is set, while KFD still
+    lists the PID until its memory is released. Callers treat this as bounded observation
+    instability, never as an accepted process.
+    """
+
+
+PF_EXITING = 0x4
+
+
 def identity(pid):
     proc = Path(f"/proc/{pid}")
     command = (proc / "cmdline").read_bytes()
@@ -20,6 +32,7 @@ def identity(pid):
         pid=pid,
         uid=uid,
         start_ticks=int(fields[19]),
+        exiting=fields[0] in ("Z", "X") or bool(int(fields[6]) & PF_EXITING),
         cmdline_sha256=hashlib.sha256(command).hexdigest(),
         cgroup_sha256=hashlib.sha256(cgroup.encode()).hexdigest(),
         cgroup=cgroup,
@@ -60,6 +73,8 @@ def evaluate(sample, policy=None, *, own_container=None, identity_loader=identit
         if own_container and own_container in actual["cgroup"]:
             continue
         allowed = exceptions.get(pid)
+        if not allowed and actual.get("exiting"):
+            raise UnattributableExit(f"exiting PID {pid} on selected physical GPUs {devices} has no container cgroup")
         if not allowed:
             raise ResourceConflict(f"unapproved external PID {pid} on selected physical GPUs {devices}")
         expected = allowed["identity"]

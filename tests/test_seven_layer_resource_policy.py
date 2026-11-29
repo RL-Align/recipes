@@ -86,3 +86,20 @@ def test_memory_budget_and_unapproved_new_process_are_not_bypassed():
         policy_module.evaluate(
             sample, policy, own_container="our-container", identity_loader=lambda pid: dict(identity, pid=pid)
         )
+
+
+def test_exiting_unattributed_process_is_transient_not_accepted():
+    identity, policy, sample = fixture()
+    sample["pid_gpu_mapping"] += "PID 456 is using 1 DRM device(s):\n0\n"
+    exiting = lambda pid: dict(identity, pid=pid, cgroup="13:cpuset:/", exiting=pid == 456)  # noqa: E731
+    with pytest.raises(policy_module.UnattributableExit) as caught:
+        policy_module.evaluate(sample, policy, own_container="our-container", identity_loader=exiting)
+    assert not isinstance(caught.value, policy_module.ResourceConflict)
+    assert isinstance(caught.value, RuntimeError)
+
+
+def test_identity_reads_exit_state_from_proc(tmp_path, monkeypatch):
+    import os
+
+    actual = policy_module.identity(os.getpid())
+    assert actual["exiting"] is False
