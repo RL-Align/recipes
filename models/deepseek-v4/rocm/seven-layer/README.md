@@ -107,3 +107,7 @@ routed/shared experts, mHC, embedding/head/norm, effective backward, PP transfer
 and N5 EP communication stay **uncovered until actual execution evidence**. Seven
 layers alone never establish coverage. Reports retain failed and partial steps
 and independent verifier results; no native baseline or speedup is inferred.
+
+## MI308X host status
+
+See [RESULTS-MI308X.md](RESULTS-MI308X.md).
