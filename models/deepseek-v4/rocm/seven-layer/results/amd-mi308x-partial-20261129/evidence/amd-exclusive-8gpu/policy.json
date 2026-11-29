@@ -1,0 +1,9 @@
+{
+  "shared_contexts": [],
+  "idle_vram_limit_bytes": 1073741824,
+  "budget": {
+    "planned_peak_bytes_per_gpu": 137438953472,
+    "reserve_bytes": 4294967296,
+    "minimum_free_bytes_during_run": 4294967296
+  }
+}

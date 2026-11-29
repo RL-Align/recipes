@@ -1,0 +1,242 @@
+{
+  "scope": "fixed-weight scoring only; not GRPO or target-load acceptance",
+  "status": "PASS",
+  "snapshot_sha256": "62cbd4407a498f44552b1d2216b1f1a6b7cc5fac105669b4c0a3f8f2e73bebfe",
+  "input_suite_sha256": "61a31ee90248bdc0899b0767680b65f14f94ef681a1d3fed899508c3e13ce525",
+  "expected_tokens": 57,
+  "compared_tokens": 57,
+  "mismatch_count": 0,
+  "mean_abs_diff": 0.0,
+  "max_abs_diff": 0.0,
+  "rows": [
+    {
+      "id": "boundary-3",
+      "status": "PASS",
+      "expected_tokens": 3,
+      "compared_tokens": 3,
+      "mismatch_count": 0,
+      "mean_abs_diff": 0.0,
+      "max_abs_diff": 0.0,
+      "finite": true,
+      "first_difference": null
+    },
+    {
+      "id": "boundary-4",
+      "status": "PASS",
+      "expected_tokens": 3,
+      "compared_tokens": 3,
+      "mismatch_count": 0,
+      "mean_abs_diff": 0.0,
+      "max_abs_diff": 0.0,
+      "finite": true,
+      "first_difference": null
+    },
+    {
+      "id": "boundary-5",
+      "status": "PASS",
+      "expected_tokens": 3,
+      "compared_tokens": 3,
+      "mismatch_count": 0,
+      "mean_abs_diff": 0.0,
+      "max_abs_diff": 0.0,
+      "finite": true,
+      "first_difference": null
+    },
+    {
+      "id": "boundary-127",
+      "status": "PASS",
+      "expected_tokens": 3,
+      "compared_tokens": 3,
+      "mismatch_count": 0,
+      "mean_abs_diff": 0.0,
+      "max_abs_diff": 0.0,
+      "finite": true,
+      "first_difference": null
+    },
+    {
+      "id": "boundary-128",
+      "status": "PASS",
+      "expected_tokens": 3,
+      "compared_tokens": 3,
+      "mismatch_count": 0,
+      "mean_abs_diff": 0.0,
+      "max_abs_diff": 0.0,
+      "finite": true,
+      "first_difference": null
+    },
+    {
+      "id": "boundary-129",
+      "status": "PASS",
+      "expected_tokens": 3,
+      "compared_tokens": 3,
+      "mismatch_count": 0,
+      "mean_abs_diff": 0.0,
+      "max_abs_diff": 0.0,
+      "finite": true,
+      "first_difference": null
+    },
+    {
+      "id": "boundary-511",
+      "status": "PASS",
+      "expected_tokens": 3,
+      "compared_tokens": 3,
+      "mismatch_count": 0,
+      "mean_abs_diff": 0.0,
+      "max_abs_diff": 0.0,
+      "finite": true,
+      "first_difference": null
+    },
+    {
+      "id": "boundary-512",
+      "status": "PASS",
+      "expected_tokens": 3,
+      "compared_tokens": 3,
+      "mismatch_count": 0,
+      "mean_abs_diff": 0.0,
+      "max_abs_diff": 0.0,
+      "finite": true,
+      "first_difference": null
+    },
+    {
+      "id": "boundary-513",
+      "status": "PASS",
+      "expected_tokens": 3,
+      "compared_tokens": 3,
+      "mismatch_count": 0,
+      "mean_abs_diff": 0.0,
+      "max_abs_diff": 0.0,
+      "finite": true,
+      "first_difference": null
+    },
+    {
+      "id": "boundary-2047",
+      "status": "PASS",
+      "expected_tokens": 3,
+      "compared_tokens": 3,
+      "mismatch_count": 0,
+      "mean_abs_diff": 0.0,
+      "max_abs_diff": 0.0,
+      "finite": true,
+      "first_difference": null
+    },
+    {
+      "id": "boundary-2048",
+      "status": "PASS",
+      "expected_tokens": 3,
+      "compared_tokens": 3,
+      "mismatch_count": 0,
+      "mean_abs_diff": 0.0,
+      "max_abs_diff": 0.0,
+      "finite": true,
+      "first_difference": null
+    },
+    {
+      "id": "boundary-2049",
+      "status": "PASS",
+      "expected_tokens": 3,
+      "compared_tokens": 3,
+      "mismatch_count": 0,
+      "mean_abs_diff": 0.0,
+      "max_abs_diff": 0.0,
+      "finite": true,
+      "first_difference": null
+    },
+    {
+      "id": "boundary-2177",
+      "status": "PASS",
+      "expected_tokens": 3,
+      "compared_tokens": 3,
+      "mismatch_count": 0,
+      "mean_abs_diff": 0.0,
+      "max_abs_diff": 0.0,
+      "finite": true,
+      "first_difference": null
+    },
+    {
+      "id": "AB-0",
+      "status": "PASS",
+      "expected_tokens": 3,
+      "compared_tokens": 3,
+      "mismatch_count": 0,
+      "mean_abs_diff": 0.0,
+      "max_abs_diff": 0.0,
+      "finite": true,
+      "first_difference": null
+    },
+    {
+      "id": "AB-1",
+      "status": "PASS",
+      "expected_tokens": 3,
+      "compared_tokens": 3,
+      "mismatch_count": 0,
+      "mean_abs_diff": 0.0,
+      "max_abs_diff": 0.0,
+      "finite": true,
+      "first_difference": null
+    },
+    {
+      "id": "BA-0",
+      "status": "PASS",
+      "expected_tokens": 3,
+      "compared_tokens": 3,
+      "mismatch_count": 0,
+      "mean_abs_diff": 0.0,
+      "max_abs_diff": 0.0,
+      "finite": true,
+      "first_difference": null
+    },
+    {
+      "id": "BA-1",
+      "status": "PASS",
+      "expected_tokens": 3,
+      "compared_tokens": 3,
+      "mismatch_count": 0,
+      "mean_abs_diff": 0.0,
+      "max_abs_diff": 0.0,
+      "finite": true,
+      "first_difference": null
+    },
+    {
+      "id": "AB-repeat-0",
+      "status": "PASS",
+      "expected_tokens": 3,
+      "compared_tokens": 3,
+      "mismatch_count": 0,
+      "mean_abs_diff": 0.0,
+      "max_abs_diff": 0.0,
+      "finite": true,
+      "first_difference": null
+    },
+    {
+      "id": "AB-repeat-1",
+      "status": "PASS",
+      "expected_tokens": 3,
+      "compared_tokens": 3,
+      "mismatch_count": 0,
+      "mean_abs_diff": 0.0,
+      "max_abs_diff": 0.0,
+      "finite": true,
+      "first_difference": null
+    }
+  ],
+  "rank_and_weight_readback": "PASS",
+  "actual_actor_ranks": 2,
+  "actual_rollout_ranks": 1,
+  "negative_control": {
+    "status": "FAIL",
+    "expected_tokens": 3,
+    "compared_tokens": 3,
+    "mismatch_count": 1,
+    "mean_abs_diff": 3.178914388020833e-07,
+    "max_abs_diff": 9.5367431640625e-07,
+    "finite": true,
+    "first_difference": {
+      "token_index": 0,
+      "left": -8.42293930053711,
+      "right": -8.422940254211426,
+      "left_bits": "0xc106c45c",
+      "right_bits": "0xc106c45d"
+    }
+  },
+  "policy_state_digest": "886ca0e33b2cb9e9fa42b5ee1d7ae24cb96c5ff22b125bb4ba7ba7f0f7087f53"
+}

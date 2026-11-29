@@ -1,0 +1,23 @@
+{
+  "scope": "diagnostic replay of real layer-0 operands; not acceptance evidence",
+  "results": {
+    "single-127": {
+      "rows": 130,
+      "elements": 199680,
+      "old_bpreshuffle_vs_actor": 99311,
+      "fixed_binding_vs_actor": 0
+    },
+    "single-2049": {
+      "rows": 2052,
+      "elements": 3151872,
+      "old_bpreshuffle_vs_actor": 0,
+      "fixed_binding_vs_actor": 0
+    },
+    "single-5": {
+      "rows": 8,
+      "elements": 12288,
+      "old_bpreshuffle_vs_actor": 1,
+      "fixed_binding_vs_actor": 0
+    }
+  }
+}

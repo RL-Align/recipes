@@ -1,0 +1,226 @@
+{
+  "created_at": "2026-11-29T10:56:29.983436+00:00",
+  "scope": "PARTIAL: N1 full baseline + N4/N5 CORRECTNESS_PASS (fixed+copy). Formal LCC stopped by user before completion. Not full five-group matrix acceptance.",
+  "hardware": "MI308X gfx942 80 CU x8",
+  "deviations": [
+    "flattened base image CONTENT_EQUIVALENT",
+    "MI308X not MI300X",
+    "copy/LCC requests not byte-verified vs historical",
+    "formal LCC not completed",
+    "N1 baseline image 778e921 vs final recipes 41fb789 (only docker-stop/-t and UnattributableExit host-side scripts differ; RL-Kernel/verl identical at 6ed557bb/31290b9a)"
+  ],
+  "pins": {},
+  "runs": {
+    "N1": {
+      "run_root": "/mnt/raid0/huxie/dsv4-7l-n4n5-20261128/runs-N/20261128T122243Z-fe28868d",
+      "verifications": [
+        {
+          "path": "N1/copy/v1-actor-audit/verification.json",
+          "status": "PASS",
+          "compared_tokens": 64,
+          "mismatch_count": 0
+        },
+        {
+          "path": "N1/copy/v1-fixed-actor/verification.json",
+          "status": "PASS",
+          "compared_tokens": 57,
+          "mismatch_count": 0
+        },
+        {
+          "path": "N1/copy/v2-actor-audit/verification.json",
+          "status": "PASS",
+          "compared_tokens": 64,
+          "mismatch_count": 0
+        },
+        {
+          "path": "N1/copy/v2-fixed-actor/verification.json",
+          "status": "PASS",
+          "compared_tokens": 57,
+          "mismatch_count": 0
+        },
+        {
+          "path": "N1/copy/v3-actor-audit/verification.json",
+          "status": "PASS",
+          "compared_tokens": 64,
+          "mismatch_count": 0
+        },
+        {
+          "path": "N1/copy/v3-fixed-actor/verification.json",
+          "status": "PASS",
+          "compared_tokens": 57,
+          "mismatch_count": 0
+        },
+        {
+          "path": "N1/fixed-rollout/verification.json",
+          "status": "PASS",
+          "compared_tokens": 57,
+          "mismatch_count": 0
+        },
+        {
+          "path": "N1/lccsmoke/v1-actor-audit/verification.json",
+          "status": "PASS",
+          "compared_tokens": 16384,
+          "mismatch_count": 0
+        },
+        {
+          "path": "N1/lccsmoke/v1-fixed-actor/verification.json",
+          "status": "PASS",
+          "compared_tokens": 57,
+          "mismatch_count": 0
+        },
+        {
+          "path": "N1/lccsmoke/v2-actor-audit/verification.json",
+          "status": "PASS",
+          "compared_tokens": 16384,
+          "mismatch_count": 0
+        },
+        {
+          "path": "N1/lccsmoke/v2-fixed-actor/verification.json",
+          "status": "PASS",
+          "compared_tokens": 57,
+          "mismatch_count": 0
+        },
+        {
+          "path": "N1/lccsmoke/v3-actor-audit/verification.json",
+          "status": "PASS",
+          "compared_tokens": 16384,
+          "mismatch_count": 0
+        },
+        {
+          "path": "N1/lccsmoke/v3-fixed-actor/verification.json",
+          "status": "PASS",
+          "compared_tokens": 57,
+          "mismatch_count": 0
+        }
+      ]
+    },
+    "N45": {
+      "run_root": "/mnt/raid0/huxie/dsv4-7l-n4n5-20261128/runs-N/20261129T013431Z-1cfa0196",
+      "verifications": [
+        {
+          "path": "N4/copy/v1-actor-audit/verification.json",
+          "status": "PASS",
+          "compared_tokens": 64,
+          "mismatch_count": 0
+        },
+        {
+          "path": "N4/copy/v1-fixed-actor/verification.json",
+          "status": "PASS",
+          "compared_tokens": 57,
+          "mismatch_count": 0
+        },
+        {
+          "path": "N4/copy/v2-actor-audit/verification.json",
+          "status": "PASS",
+          "compared_tokens": 64,
+          "mismatch_count": 0
+        },
+        {
+          "path": "N4/copy/v2-fixed-actor/verification.json",
+          "status": "PASS",
+          "compared_tokens": 57,
+          "mismatch_count": 0
+        },
+        {
+          "path": "N4/copy/v3-actor-audit/verification.json",
+          "status": "PASS",
+          "compared_tokens": 64,
+          "mismatch_count": 0
+        },
+        {
+          "path": "N4/copy/v3-fixed-actor/verification.json",
+          "status": "PASS",
+          "compared_tokens": 57,
+          "mismatch_count": 0
+        },
+        {
+          "path": "N4/fixed-rollout/verification.json",
+          "status": "PASS",
+          "compared_tokens": 57,
+          "mismatch_count": 0
+        },
+        {
+          "path": "N5/copy/v1-actor-audit/verification.json",
+          "status": "PASS",
+          "compared_tokens": 64,
+          "mismatch_count": 0
+        },
+        {
+          "path": "N5/copy/v1-fixed-actor/verification.json",
+          "status": "PASS",
+          "compared_tokens": 57,
+          "mismatch_count": 0
+        },
+        {
+          "path": "N5/copy/v2-actor-audit/verification.json",
+          "status": "PASS",
+          "compared_tokens": 64,
+          "mismatch_count": 0
+        },
+        {
+          "path": "N5/copy/v2-fixed-actor/verification.json",
+          "status": "PASS",
+          "compared_tokens": 57,
+          "mismatch_count": 0
+        },
+        {
+          "path": "N5/copy/v3-actor-audit/verification.json",
+          "status": "PASS",
+          "compared_tokens": 64,
+          "mismatch_count": 0
+        },
+        {
+          "path": "N5/copy/v3-fixed-actor/verification.json",
+          "status": "PASS",
+          "compared_tokens": 57,
+          "mismatch_count": 0
+        },
+        {
+          "path": "N5/fixed-rollout/verification.json",
+          "status": "PASS",
+          "compared_tokens": 57,
+          "mismatch_count": 0
+        }
+      ]
+    }
+  },
+  "files": {
+    "locks/runtime-778e921dd445.lock.json": "d376b5c52e213ff3bd86816957fdd66a050bf90df68e55b8aca8de1fbd2f967c",
+    "locks/runtime-2e6a7dd2c80b.lock.json": "3e72ae94f139de999531f9e107b59033bcdaf1e95a818afca865eb82d6560c8c",
+    "locks/runtime-41fb789c42af.lock.json": "b3e70b3a0d073583701a7bf841d5faa181378118adbeec08385a0e6e37ad7cd9",
+    "evidence/amd-build/base-flatten-provenance.json": "681cb2dcabea4e9aeffaa23a8dbc257ee745bafd24d234df25bbd91fe428904a",
+    "evidence/amd-build/asset-verification.json": "f92cbc7723ca3bffc135a9058055c8c94b354d19b38a2719bf944f51d103c979",
+    "evidence/fixed-input-suite.json": "61a31ee90248bdc0899b0767680b65f14f94ef681a1d3fed899508c3e13ce525",
+    "evidence/data.lock.json": "fd11697f1d41cad7e2fe532e07deb7ddd07d194afc772c816f6cf3277beca0ba",
+    "evidence/amd-exclusive-8gpu/policy.json": "406503097e0d2e6188bbdc569830e746530d3fa1ac7222c72ce3d4d541f2c668",
+    "evidence/n1-mi308x-diagnosis/layer0-input-projection-replay.json": "5d6b401704ad43c0b934d02e07fdef2cadaae13bad0b1211e7622c0e008c5586",
+    "evidence/n1-mi308x-diagnosis/overlay-6ed557bb-fixed-verification.json": "cbb39560e0912a8299c8f0f9b35c7b730803275e4e6f5a45a23f010e992bb23a",
+    "evidence/amd-build/image-versions-2e6a7dd2c80b.txt": "1dcea7b94621b19c021f3a1c99d993192f64edc984c7b930cb8835b40a8d7204",
+    "evidence/amd-build/image-versions-41fb789c42af.txt": "fbf6b30bf8321b68bbe15da5a8b046b326211533b431db2b0fc041bd222d2e57",
+    "evidence/amd-build/image-versions-778e921dd445.txt": "81ae6e594eeb13e49aceab8de3498d6f770b754096d99ce2913a7b5a831d3432"
+  },
+  "commits": {
+    "RL-Kernel": {
+      "commit": "6ed557bb460739d64f23e2369ea6e95fb8345d08",
+      "tree": "0f109a3919dbf2fd89327e22e8cee3e1dd3b3fec",
+      "branch": "xh/dsv4-gfx942-fixed-attn-input-proj",
+      "pr": "https://github.com/RL-Align/RL-Kernel/pull/873"
+    },
+    "recipes": {
+      "branch": "amd/n4n5-sevenlayer-validation",
+      "head": "41fb789c42afd45d237f844a73f8c525784e4ef1",
+      "commits": [
+        "2044d9a Pin merged dsv4-rocm 363686d1 and verl main 31290b9a for AMD N4/N5",
+        "3f029a9 Allow a verified local flattening of the pinned base image",
+        "b1a4986 Let the fixed-weight diagnosis replay original-weight (v0) scoring",
+        "778e921 Pin RL-Kernel 6ed557bb for gfx942 fixed attention input GEMM",
+        "2e6a7dd Stop own containers with the portable docker stop -t flag",
+        "41fb789 Treat exiting unattributable GPU PIDs as bounded observation instability"
+      ]
+    },
+    "verl": {
+      "commit": "31290b9af3b1225e928fb9385a1014557fc7484e",
+      "unchanged": true
+    }
+  }
+}
