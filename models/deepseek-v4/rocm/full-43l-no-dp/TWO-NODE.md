@@ -1,5 +1,8 @@
 # DeepSeek V4 Flash — two-node full-model validation
 
+For the official verl Plugin candidate and its separate GPU regression status,
+see [PLUGIN.md](PLUGIN.md). This page retains the historical fork workflow.
+
 **Status: candidate / CPU-only contracts. No 43-layer GPU result is claimed.** This is a resource-constrained alternative milestone using two eight-GPU MI308X nodes. The existing four-node Matrix A and seven-layer N1–N5 are unchanged. The M2F prefix distinguishes this full-model matrix from the legacy M2-1–M2-3 diagnostics; do not relabel old receipts. The four-layer two-node smoke result is not full-model acceptance.
 
 ## Matrix
