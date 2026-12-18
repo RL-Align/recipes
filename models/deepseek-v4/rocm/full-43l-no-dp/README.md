@@ -34,7 +34,7 @@ Use original 43-layer DeepSeek-V4-Flash and native DAPO-Math-17k math rewards. M
 
 ## Two-node full-model alternative (16 GPUs)
 
-See [TWO-NODE.md](TWO-NODE.md) for M2F-1–M2F-5, the two-node counterpart to Matrix A. It uses all 16 GPUs, Actor PP2/EP8 or EP4, Rollout PP1/TP8 or TP4, and the same strict numerical and performance contract. M2F-1–3 are required for this separate milestone; M2F-4/5 are optional. No M4 or legacy diagnostic result is replaced.
+See [TWO-NODE.md](TWO-NODE.md) for M2F-1–M2F-5, the two-node counterpart to Matrix A. It uses all 16 GPUs, Actor PP2/EP8 or EP4, Rollout PP1/TP8 or TP4, and the same strict numerical and performance contract. M2F-1–3, required for this separate milestone, PASS through the official verl Plugin ([PLUGIN.md](PLUGIN.md)); M2F-4/5 are optional and NOT_RUN. No M4 or legacy diagnostic result is replaced.
 
 ## Two-node and special topology diagnostics
 
