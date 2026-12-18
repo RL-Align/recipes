@@ -1,23 +1,25 @@
 # DeepSeek V4 Flash — two-node full-model validation
 
-For the official verl Plugin candidate and its separate GPU regression status,
-see [PLUGIN.md](PLUGIN.md). This page retains the historical fork workflow.
+For the validated official verl Plugin path (pins, launch and results), see
+[PLUGIN.md](PLUGIN.md). This page retains the matrix definition and the historical fork workflow.
 
-**Status: candidate / CPU-only contracts. No 43-layer GPU result is claimed.** This is a resource-constrained alternative milestone using two eight-GPU MI308X nodes. The existing four-node Matrix A and seven-layer N1–N5 are unchanged. The M2F prefix distinguishes this full-model matrix from the legacy M2-1–M2-3 diagnostics; do not relabel old receipts. The four-layer two-node smoke result is not full-model acceptance.
+**Status: M2F-1, M2F-2 and M2F-3 PASS through the official verl Plugin (see [PLUGIN.md](PLUGIN.md)); M2F-4/5 NOT_RUN.** This is a resource-constrained alternative milestone using two eight-GPU MI308X nodes. The existing four-node Matrix A and seven-layer N1–N5 are unchanged. The M2F prefix distinguishes this full-model matrix from the legacy M2-1–M2-3 diagnostics; do not relabel old receipts. The four-layer two-node smoke result is not full-model acceptance.
 
 ## Matrix
 
-| Group | Actor TP/PP/EP | Rollout TP/PP/EP | Engines | GPUs per phase | Priority | Focus |
-| --- | --- | --- | ---: | ---: | --- | --- |
-| [M2F-1](topology-matrix/configs/m2f-1.json) | 1/2/8 | 8/1/1 | 2 | 16 | Required | Full-model two-node reference, two local TP8 engines |
-| [M2F-2](topology-matrix/configs/m2f-2.json) | 1/2/8 | 4/1/1 | 4 | 16 | Required | Rollout TP4 vs TP8, four local engines |
-| [M2F-3](topology-matrix/configs/m2f-3.json) | 1/2/4 | 8/1/1 | 2 | 16 | Required | Actor EP4 vs EP8, two expert groups per PP stage |
-| [M2F-4](topology-matrix/configs/m2f-4.json) | 1/2/8 | 8/1/1 | 2 | 16 | Optional | Cross-node Rollout TP8, each engine uses 4+4 GPUs |
-| [M2F-5](topology-matrix/configs/m2f-5.json) | 1/2/8 | 8/1/1 | 2 | 16 | Optional | Cross-node Actor EP8, each PP stage uses 4+4 GPUs |
+| Group | Actor TP/PP/EP | Rollout TP/PP/EP | Engines | GPUs per phase | Priority | Status | Focus |
+| --- | --- | --- | ---: | ---: | --- | --- | --- |
+| [M2F-1](topology-matrix/configs/m2f-1.json) | 1/2/8 | 8/1/1 | 2 | 16 | Required | PASS | Full-model two-node reference, two local TP8 engines |
+| [M2F-2](topology-matrix/configs/m2f-2.json) | 1/2/8 | 4/1/1 | 4 | 16 | Required | PASS | Rollout TP4 vs TP8, four local engines |
+| [M2F-3](topology-matrix/configs/m2f-3.json) | 1/2/4 | 8/1/1 | 2 | 16 | Required | PASS | Actor EP4 vs EP8, two expert groups per PP stage |
+| [M2F-4](topology-matrix/configs/m2f-4.json) | 1/2/8 | 8/1/1 | 2 | 16 | Optional | NOT_RUN | Cross-node Rollout TP8, each engine uses 4+4 GPUs |
+| [M2F-5](topology-matrix/configs/m2f-5.json) | 1/2/8 | 8/1/1 | 2 | 16 | Optional | NOT_RUN | Cross-node Actor EP8, each PP stage uses 4+4 GPUs |
 
-All cases use the original 43 layers, Actor PP2 (22/21 layers), TP1, ETP1, CP1, Rollout PP1/EP1. Actor and Rollout reuse all 16 physical GPUs sequentially. Actor dense DP8 and expert DP1 (EP8) or DP2 (EP4) are derived from Megatron rank semantics; this is not a DP-free topology. M2F-1 is a proposed 16-GPU adaptation of the M4-1 layout, not a validated upstream two-node baseline.
+PASS: three effective GRPO updates with zero raw FP32 mismatches and verified readback, via the Plugin at RL-Kernel `15b25b94` ([PLUGIN.md](PLUGIN.md)). The topology JSON files remain planning specifications; their status fields are not updated by GPU runs.
 
-M2F-1 is the first bring-up target; M2F-2/3 are required for the **two-node flexible-TP/EP milestone**. M2F-4/5 are optional. A two-node PASS is separate from four-node acceptance and cannot be relabelled as an M4 PASS.
+All cases use the original 43 layers, Actor PP2 (22/21 layers), TP1, ETP1, CP1, Rollout PP1/EP1. Actor and Rollout reuse all 16 physical GPUs sequentially. Actor dense DP8 and expert DP1 (EP8) or DP2 (EP4) are derived from Megatron rank semantics; this is not a DP-free topology. M2F-1 is a 16-GPU adaptation of the M4-1 layout.
+
+M2F-1–3, required for the **two-node flexible-TP/EP milestone**, have passed. M2F-4/5 are optional. A two-node PASS is separate from four-node acceptance and cannot be relabelled as an M4 PASS.
 
 ## Rank placement
 
@@ -25,9 +27,9 @@ In the local Actor layout, PP stage 0 occupies node 0 GPUs 0–7 and stage 1 occ
 
 ## Capacity and runtime gates
 
-Two-node full-model memory feasibility is unknown. PP2 assigns roughly twice as many layers per Actor stage as PP4; EP4 increases expert replication and TP4 increases per-engine weight/KV/workspace demand. First check real GPU and host memory with the original checkpoint, actual optimizer/offload/recompute and precision. No layer truncation, silent precision change or topology fallback is accepted. If blocked, report the exact allocation or implementation failure; discuss a separately labelled alternative with the team. Reuse the AMD four-layer integration where applicable, but capture its actual GPU/parallel settings before reusing any code.
+M2F-1–3 fit with the Plugin configuration (parameters on GPU, optimizer state offloaded between phases; M2F-1 peak allocated memory 116.5 GiB per GPU). PP2 assigns roughly twice as many layers per Actor stage as PP4; EP4 increases expert replication and TP4 increases per-engine weight/KV/workspace demand. First check real GPU and host memory with the original checkpoint, actual optimizer/offload/recompute and precision. No layer truncation, silent precision change or topology fallback is accepted. If blocked, report the exact allocation or implementation failure; discuss a separately labelled alternative with the team. Reuse the AMD four-layer integration where applicable, but capture its actual GPU/parallel settings before reusing any code.
 
-See [AMD-RUNBOOK.md](AMD-RUNBOOK.md) for source pins, original model/data, image build and troubleshooting. The scripts here are CPU preflight and reporting only. Actual two-node trainer launch, weight sync, strict kernels and rank placement need AMD/RL-Kernel/verl GPU integration. Record updated source/image locks for any patches.
+See [AMD-RUNBOOK.md](AMD-RUNBOOK.md) for source pins, original model/data, image build and troubleshooting. The scripts here are CPU preflight and reporting only; GPU runs use the Plugin launcher in [PLUGIN.md](PLUGIN.md). Record updated source/image locks for any patches.
 
 ## Quick start (CPU only)
 
