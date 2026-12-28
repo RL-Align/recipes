@@ -7,9 +7,9 @@ dedicated node, colocated Megatron training and vLLM rollout, PP1 and no DP.
 
 | Config | GPUs | Trainer | Rollout | Full run | Evidence |
 | --- | --- | --- | --- | ---: | --- |
-| [h200](h200.json) | 4 × H200 | TP4 CP1 | 1 × TP4 | 20 | CPU plan only |
-| [h200-8gpu](h200-8gpu.json) | 8 × H200 | TP4 CP2 | 2 × TP4 | 20 | CPU plan only |
-| [h100](h100.json) | 8 × H100 80 GB | TP4 CP2 | 2 × TP4 | 200 | [Historical #377](https://github.com/RL-Align/RL-Kernel/pull/377) |
+| [h200](h200.json) | 4 × H200 | TP4 CP1 | 1 × TP4 | 20 | GPU validation pending |
+| [h200-8gpu](h200-8gpu.json) | 8 × H200 | TP4 CP2 | 2 × TP4 | 20 | GPU validation pending |
+| [h100](h100.json) | 8 × H100 80 GB | TP4 CP2 | 2 × TP4 | 200 | [Validated · 200 steps (#377)](https://github.com/RL-Align/RL-Kernel/pull/377) |
 
 ## Prepare the allocation
 
