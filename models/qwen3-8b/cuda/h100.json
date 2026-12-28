@@ -1,0 +1,5 @@
+{
+  "gpu": "H100", "gpus": 8, "steps": 200,
+  "tp": 4, "cp": 2, "rollout_tp": 4,
+  "prompts": 8, "samples": 16, "memory": 0.4
+}

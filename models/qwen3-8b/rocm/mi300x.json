@@ -1,0 +1,5 @@
+{
+  "gpu": "MI300X", "gpus": 8, "steps": 200,
+  "tp": 4, "cp": 2, "rollout_tp": 4,
+  "prompts": 1, "samples": 8, "memory": 0.38
+}
