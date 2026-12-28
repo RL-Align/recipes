@@ -20,6 +20,12 @@ with **RL-Kernel**. Find a model, choose a hardware backend, and follow its reci
 | --- | --- | --- | --- | --- |
 | DeepSeek-V4 | AMD ROCm | verl + RL-Kernel | 8 GPUs / 32 GPUs | [Open recipe](models/deepseek-v4/rocm/README.md) |
 
+### MiniMax
+
+| Model | Backend | Framework | Allocation | Guide |
+| --- | --- | --- | --- | --- |
+| MiniMax-H3 | NVIDIA CUDA | verl-omni + RL-Kernel | 8 H100 | [Open recipe](models/minimax-h3/cuda/README.md) |
+
 Checkpoint, model depth, tested configurations and validation status are
 specified in each guide.
 

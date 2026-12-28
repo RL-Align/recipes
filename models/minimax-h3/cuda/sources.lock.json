@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "rl_kernel": {
+    "repo": "https://github.com/RL-Align/RL-Kernel.git",
+    "commit": "32a6ded5e123fa03c412dbbfeac3d9f8d828a901",
+    "tree": "69c74d56daa4c3461df78ef663d162f340f425fe"
+  },
+  "verl_omni": {
+    "repo": "https://github.com/fusheng-ji/verl-omni.git",
+    "commit": "d87ba139312c5cb509fcdd05cc91086f2b92433f",
+    "tree": "7f089cfd7cd2aacd9e288501d7f7593f5f3e9c74"
+  },
+  "runtime": {
+    "base_image": "nvidia/cuda:13.0.3-devel-ubuntu24.04",
+    "base_image_digest": "sha256:b7ae301dea2c162444795462ce17a05f6a516e5a75944b57af5b88540a1a2266",
+    "python": "3.12.13",
+    "python_lock": "scripts/h3_verl_omni/h3-env.lock.txt",
+    "python_lock_sha256": "9ca923b4e3845464d977ec55f9e2048091b4c006e9e3436e5d4b24ee925a1c4c",
+    "imagebind_commit": "53680b02d7e37b19b124fa37bae4b6c98c38f5be",
+    "pytorchvideo_commit": "6cdc929315aab1b5674b6dcf73b16ec99147735f"
+  },
+  "assets": {
+    "minimax_h3": {
+      "repo": "MiniMaxAI/MiniMax-H3",
+      "revision": "42ed227ee7df40d41602854ae760620d6eb651fe"
+    },
+    "clap": {
+      "repo": "laion/larger_clap_general",
+      "revision": "ada0c23a36c4e8582805bb38fec3905903f18b41"
+    },
+    "imagebind": {
+      "repo": "seung275/imagebind_huge.pth",
+      "revision": "b17ac77b71715c0dcefe5600b6a4b25f7cbc8012",
+      "sha256": "d6f6c22bedcc90708448d5d2fbb7b2db9c73f505dc89bd0b2e09b23af1b62157"
+    },
+    "stock_fa3_kernel": {
+      "repo": "kernels-community/flash-attn3",
+      "version": "v1",
+      "revision": "acb0f42e6901d3e9effa8a83bd32bc2bf0cfdfc2"
+    }
+  },
+  "acceptance": {
+    "rollout_digests_per_step": 192,
+    "training_digests_per_step": 96
+  }
+}
