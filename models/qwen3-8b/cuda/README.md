@@ -1,13 +1,14 @@
 # Qwen3-8B · CUDA · vime
 
-Start with **h200** for the four-GPU, 20-step consistency check. Both H200
-allocations are experimental and await hardware results. Use the eight-GPU
-alternative to hold topology fixed relative to H100. Every row uses one
-dedicated node, colocated Megatron training and vLLM rollout, PP1 and no DP.
+Start with **h200** for the four-GPU, 20-step consistency check. It passed on
+4 × H200 with zero bit mismatches ([record](h200-validation.md)). The
+eight-GPU allocation awaits hardware results. Use it to hold topology fixed
+relative to H100. Every row uses one dedicated node, colocated Megatron
+training and vLLM rollout, PP1 and no DP.
 
 | Config | GPUs | Trainer | Rollout | Full run | Evidence |
 | --- | --- | --- | --- | ---: | --- |
-| [h200](h200.json) | 4 × H200 | TP4 CP1 | 1 × TP4 | 20 | GPU validation pending |
+| [h200](h200.json) | 4 × H200 | TP4 CP1 | 1 × TP4 | 20 | [Validated · 20 steps](h200-validation.md) |
 | [h200-8gpu](h200-8gpu.json) | 8 × H200 | TP4 CP2 | 2 × TP4 | 20 | GPU validation pending |
 | [h100](h100.json) | 8 × H100 80 GB | TP4 CP2 | 2 × TP4 | 200 | [Validated · 200 steps (#377)](https://github.com/RL-Align/RL-Kernel/pull/377) |
 
@@ -68,8 +69,8 @@ CUDA 12.9 accepts. It creates `$W/env/py311` and a CUDA 12.9 toolchain in
 `$W/env/cuda129`, and builds the Transformer Engine 2.18.0 PyTorch extension,
 for which no torch 2.9.1 wheel exists. It also builds RL-Kernel and checks the
 imports. [constraints.txt](constraints.txt) holds the pins of the environment
-that ran the h200 smoke. pip then reports vLLM's `transformers<5` and OpenCV's NumPy 2
-requirements. Both are expected.
+that ran the [h200 validation](h200-validation.md). pip then reports vLLM's
+`transformers<5` and OpenCV's NumPy 2 requirements. Both are expected.
 
 In the same shell, keep Transformer Engine on this environment's CUDA 12
 libraries for `prepare`, which imports it during conversion, and for
