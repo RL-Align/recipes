@@ -1,0 +1,73 @@
+diff --git a/rl_engine/entrypoints/repro.py b/rl_engine/entrypoints/repro.py
+index a473b46..1f805f9 100644
+--- a/rl_engine/entrypoints/repro.py
++++ b/rl_engine/entrypoints/repro.py
+@@ -476,3 +476,3 @@ def _validate_topology_args(args: argparse.Namespace) -> None:
+     if args.cp_size is None:
+-        args.cp_size = 8 // tp_size if tp_size > 0 else 0
++        args.cp_size = 4 // tp_size if tp_size > 0 else 0
+     cp_size = int(args.cp_size)
+@@ -482,8 +482,8 @@ def _validate_topology_args(args: argparse.Namespace) -> None:
+         raise ReproError("TP/CP sizes must be positive")
+-    if tp_size * cp_size != 8:
+-        raise ReproError("colocated Qwen3-8B training requires --tp-size * --cp-size = 8")
++    if tp_size * cp_size != 4:
++        raise ReproError("colocated Qwen3-8B training requires --tp-size * --cp-size = 4")
+     if any(size % tp_size for size in (32, 8, 152064)):
+         raise ReproError("--tp-size must divide Qwen3-8B heads, query groups, and vocabulary")
+-    if 8 % (rollout_tp_size * rollout_cp_size):
+-        raise ReproError("--rollout-tp-size * --rollout-cp-size must divide 8 GPUs")
++    if 4 % (rollout_tp_size * rollout_cp_size):
++        raise ReproError("--rollout-tp-size * --rollout-cp-size must divide 4 GPUs")
+     # vLLM exposes prefill context parallelism separately from decode TP.
+@@ -975,3 +975,3 @@ def build_parser() -> argparse.ArgumentParser:
+         command_parser.add_argument(
+-            "--cp-size", "--cp", type=int, default=None, help="training CP; defaults to 8 / TP"
++            "--cp-size", "--cp", type=int, default=None, help="training CP; defaults to 4 / TP"
+         )
+diff --git a/rl_engine/integrations/orchestrators/vime/experiments/dense/run_arm.py b/rl_engine/integrations/orchestrators/vime/experiments/dense/run_arm.py
+index 391eb69..827aec7 100755
+--- a/rl_engine/integrations/orchestrators/vime/experiments/dense/run_arm.py
++++ b/rl_engine/integrations/orchestrators/vime/experiments/dense/run_arm.py
+@@ -60,7 +60,7 @@ LEGACY_GROUP_ALIASES = {"G00": "native", "G01": "consistency"}
+ TOPOLOGY = {
+-    "gpus": 8,
+-    "actor_gpus": 8,
+-    "rollout_gpus": 8,
++    "gpus": 4,
++    "actor_gpus": 4,
++    "rollout_gpus": 4,
+     "tp": 4,
+-    "cp": 2,
++    "cp": 1,
+     "pp": 1,
+@@ -72,3 +72,3 @@ TOPOLOGY = {
+     "rollout_gpus_per_engine": 4,
+-    "rollout_engines": 2,
++    "rollout_engines": 1,
+ }
+@@ -531,3 +531,3 @@ def main(argv: list[str] | None = None) -> int:
+     )
+-    canonical_tp = int(TOPOLOGY["gpus"])
++    canonical_tp = 8  # Preserve the virtual sharding and padded vocabulary.
+     vocab_alignment = 128 * canonical_tp
+diff --git a/rl_engine/integrations/orchestrators/vime/experiments/dense/validate_run.py b/rl_engine/integrations/orchestrators/vime/experiments/dense/validate_run.py
+index f499163..b33899a 100755
+--- a/rl_engine/integrations/orchestrators/vime/experiments/dense/validate_run.py
++++ b/rl_engine/integrations/orchestrators/vime/experiments/dense/validate_run.py
+@@ -25,5 +25,5 @@ MODULES = ("attention", "ffn", "logp")
+ EXPECTED_FIXED_TOPOLOGY = {
+-    "gpus": 8,
+-    "actor_gpus": 8,
+-    "rollout_gpus": 8,
++    "gpus": 4,
++    "actor_gpus": 4,
++    "rollout_gpus": 4,
+     "pp": 1,
+@@ -613,4 +613,4 @@ def validate_run(run_dir: Path) -> dict[str, Any]:
+     required_command_pairs = [
+-        ("--actor-num-gpus-per-node", "8"),
+-        ("--rollout-num-gpus", "8"),
++        ("--actor-num-gpus-per-node", "4"),
++        ("--rollout-num-gpus", "4"),
+         ("--tensor-model-parallel-size", str(topology.get("tp", ""))),

@@ -7,6 +7,13 @@ with **RL-Kernel**. Find a model, choose a hardware backend, and follow its reci
 
 ## Recipes
 
+### Qwen
+
+| Model | Backend | Framework | Allocation | Guide |
+| --- | --- | --- | --- | --- |
+| Qwen3-8B | NVIDIA CUDA | vime + RL-Kernel | 8 H100 or 4/8 H200 | [Open recipe](models/qwen3-8b/cuda/README.md) |
+| Qwen3-8B | AMD ROCm | vime + RL-Kernel | 8 MI300X | [Open recipe](models/qwen3-8b/rocm/README.md) |
+
 ### DeepSeek
 
 | Model | Backend | Framework | Allocation | Guide |
