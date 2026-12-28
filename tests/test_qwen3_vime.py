@@ -79,6 +79,67 @@ def test_h200_missing_rank_and_bad_bits(recipe, tmp_path):
         check()
 
 
+def test_stage_dapo_checks_pinned_parquet(recipe, tmp_path):
+    upstream = tmp_path / "upstream.parquet"
+    upstream.write_bytes(b"parquet")
+    digest = hashlib.sha256(b"parquet").hexdigest()
+    target = tmp_path / "data/datasets/dapo-math-17k.parquet"
+    with pytest.raises(ValueError, match="checksum"):
+        recipe["stage_dapo"](target, upstream.as_uri(), "0" * 64)
+    assert not target.exists()
+    recipe["stage_dapo"](target, upstream.as_uri(), digest)
+    assert target.read_bytes() == b"parquet"
+    # An existing parquet is checked, never downloaded again.
+    recipe["stage_dapo"](target, (tmp_path / "missing").as_uri(), digest)
+    target.write_bytes(b"changed")
+    with pytest.raises(ValueError, match="checksum"):
+        recipe["stage_dapo"](target, upstream.as_uri(), digest)
+
+
+def test_convert_checkpoint_disables_fusion(recipe, tmp_path):
+    vime = tmp_path / "vime"
+    (vime / "scripts/models").mkdir(parents=True)
+    (vime / "tools").mkdir()
+    (vime / "scripts/models/qwen3-8B.sh").write_text("MODEL_ARGS=(--num-layers 36 --normalization RMSNorm)\n")
+    (vime / "tools/convert_hf_to_torch_dist.py").write_text(
+        "import json, os, sys\n"
+        "save = sys.argv[sys.argv.index('--save') + 1]\n"
+        "os.makedirs(save)\n"
+        "keys = ['PYTHONPATH', 'WORLD_SIZE', 'RANK', 'LOCAL_RANK']\n"
+        "call = {'argv': sys.argv[1:], 'env': [os.environ[k] for k in keys]}\n"
+        "open(os.path.join(save, 'call.json'), 'w').write(json.dumps(call))\n"
+        "open(os.path.join(save, 'latest_checkpointed_iteration.txt'), 'w').write('release')\n"
+    )
+    ref = tmp_path / "checkpoints/Qwen3-8B_torch_dist"
+    paths = dict(
+        ref_load=str(ref),
+        vime_root=str(vime),
+        python=sys.executable,
+        model_root=str(tmp_path / "checkpoints/Qwen3-8B"),
+        megatron_root=str(tmp_path / "Megatron-LM"),
+    )
+    env = dict(os.environ, PYTHONPATH="unused", SLURM_NTASKS="4", SLURM_PROCID="2", WORLD_SIZE="4")
+    recipe["convert_checkpoint"](paths, env)
+    call = json.loads((ref / "call.json").read_text())
+    assert call["argv"] == [
+        "--no-gradient-accumulation-fusion",
+        "--hf-checkpoint",
+        paths["model_root"],
+        "--save",
+        str(ref),
+        "--num-layers",
+        "36",
+        "--normalization",
+        "RMSNorm",
+    ]
+    assert call["env"] == [paths["megatron_root"], "1", "0", "0"]
+    # A complete checkpoint is kept; a partial one must be moved aside by hand.
+    recipe["convert_checkpoint"](paths, {})
+    (ref / "latest_checkpointed_iteration.txt").unlink()
+    with pytest.raises(ValueError, match="incomplete"):
+        recipe["convert_checkpoint"](paths, {})
+
+
 @pytest.mark.parametrize("name", ["h100", "h200", "h200-8gpu", "mi300x"])
 def test_real_plan(recipe, name, tmp_path, monkeypatch):
     # Optional integration check against the pinned, prebuilt source workspaces.

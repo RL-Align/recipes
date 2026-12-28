@@ -1,0 +1,17 @@
+# Pip constraints for build_env.sh: pins of the environment that ran the h200 runs.
+torch==2.9.1
+torchvision==0.24.1
+torchaudio==2.9.1
+ray==2.57.0
+# Later cuDNN frontends and CUDA bindings pull CUDA 13 packages. CuPy 14 (Ray cgraph) needs NumPy 2.
+nvidia-cudnn-frontend==1.28.0
+cuda-bindings<13
+cuda-python<13
+cupy-cuda12x<14
+numpy<2.3
+setuptools<81
+# FlashAttention 4 CuTe stack from that environment; vLLM 0.16.0 does not pin it.
+nvidia-cutlass-dsl==4.9.1
+quack-kernels==0.6.5
+apache-tvm-ffi==0.1.16
+torch-c-dlpack-ext==0.1.5
