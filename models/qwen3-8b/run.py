@@ -5,9 +5,11 @@ import argparse
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.request
 from pathlib import Path
 from uuid import uuid4
 
@@ -16,6 +18,69 @@ import sources
 HERE = Path(__file__).resolve().parent
 CONFIGS = {p.stem: p for backend in ("cuda", "rocm") for p in (HERE / backend).glob("*.json")}
 DATA_SHA = "73e2166517fd635e1157aff17202f86a5cced44ca1669e6f49d2d63a59bf509d"
+# The pinned CLI downloads from the dataset's main branch, where its old file name returns 404.
+DAPO_URL = (
+    "https://huggingface.co/datasets/BytedTsinghua-SIA/DAPO-Math-17k/resolve/"
+    "65877096c24ffa7abc4e4fa5edb95cf3413a5674/data/dapo-math-17k.parquet"
+)
+DAPO_SHA = "534375d6bb8630d22ab46a56e11f2ffec1d288d8f7d04099bc82d68948705941"
+
+
+def sha256(path):
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 23), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def stage_dapo(path, url=DAPO_URL, digest=DAPO_SHA):
+    """Place the pinned parquet where the CLI looks, so it skips its own download."""
+    source = path
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        source = path.with_name(path.name + ".partial")
+        with urllib.request.urlopen(url) as response, source.open("wb") as output:
+            shutil.copyfileobj(response, output)
+    if sha256(source) != digest:
+        raise ValueError(f"unexpected DAPO-Math-17k parquet checksum: {source}")
+    source.replace(path)
+
+
+def convert_checkpoint(paths, env):
+    """Run the CLI's converter command with gradient-accumulation fusion off.
+
+    Megatron enables that fusion by default and then requires APEX's CUDA extension. The dense
+    runner trains with --no-gradient-accumulation-fusion, and the flag does not change the saved
+    weights. The CLI's prepare skips its own conversion once the reference checkpoint exists.
+    """
+    ref = Path(paths["ref_load"])
+    if ref.exists():
+        if not (ref / "latest_checkpointed_iteration.txt").is_file():
+            raise ValueError(f"incomplete reference checkpoint; move it aside: {ref}")
+        return
+    vime = Path(paths["vime_root"])
+    script = 'set -euo pipefail; source "$1"; shift; exec "$@" "${MODEL_ARGS[@]}"'
+    command = [
+        "bash",
+        "-c",
+        script,
+        "convert",
+        vime / "scripts/models/qwen3-8B.sh",
+        paths["python"],
+        vime / "tools/convert_hf_to_torch_dist.py",
+        "--no-gradient-accumulation-fusion",
+        "--hf-checkpoint",
+        paths["model_root"],
+        "--save",
+        ref,
+    ]
+    # One converter process: keep it from adopting a multi-task Slurm step's SLURM_NTASKS as world size.
+    single = dict(WORLD_SIZE="1", RANK="0", LOCAL_RANK="0", MASTER_ADDR="127.0.0.1")
+    ref.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(
+        list(map(str, command)), env={**env, **single, "PYTHONPATH": paths["megatron_root"]}, check=True
+    )
 
 
 def profile(root, work, cfg, model, rocm):
@@ -192,11 +257,13 @@ def main():
                 text=True,
             ).stdout
 
-        if args.action == "prepare":
-            cli("prepare", "--mode", mode, "--download-data", "--convert-checkpoint")
-            return
         options = flags(cfg, mode, steps, rocm)
         plan = json.loads(cli("plan", *options, capture=True))
+        if args.action == "prepare":
+            stage_dapo(Path(plan["paths"]["data_root"]) / "datasets/dapo-math-17k.parquet")
+            convert_checkpoint(plan["paths"], env)
+            cli("prepare", "--mode", mode, "--download-data", "--convert-checkpoint")
+            return
         command = plan["runner_command"]
         if not rocm:
             # The CLI only exposes the no-reuse modes. The dense runner also

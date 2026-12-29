@@ -1,13 +1,14 @@
 # Qwen3-8B · CUDA · vime
 
-Start with **h200** for the four-GPU, 20-step consistency check. Both H200
-allocations are experimental and await hardware results. Use the eight-GPU
-alternative to hold topology fixed relative to H100. Every row uses one
-dedicated node, colocated Megatron training and vLLM rollout, PP1 and no DP.
+Start with **h200** for the four-GPU, 20-step consistency check. It passed on
+4 × H200 with zero bit mismatches ([record](h200-validation.md)). The
+eight-GPU allocation awaits hardware results. Use it to hold topology fixed
+relative to H100. Every row uses one dedicated node, colocated Megatron
+training and vLLM rollout, PP1 and no DP.
 
 | Config | GPUs | Trainer | Rollout | Full run | Evidence |
 | --- | --- | --- | --- | ---: | --- |
-| [h200](h200.json) | 4 × H200 | TP4 CP1 | 1 × TP4 | 20 | GPU validation pending |
+| [h200](h200.json) | 4 × H200 | TP4 CP1 | 1 × TP4 | 20 | [Validated · 20 steps](h200-validation.md) |
 | [h200-8gpu](h200-8gpu.json) | 8 × H200 | TP4 CP2 | 2 × TP4 | 20 | GPU validation pending |
 | [h100](h100.json) | 8 × H100 80 GB | TP4 CP2 | 2 × TP4 | 200 | [Validated · 200 steps (#377)](https://github.com/RL-Align/RL-Kernel/pull/377) |
 
@@ -18,7 +19,10 @@ to both nvidia-smi and CUDA, with working GPU peer access. A visibility mask on
 a shared eight-GPU host alone is insufficient. Use an existing vime training
 environment with Python 3.11.15, torch 2.9.1, vLLM 0.16.0, Ray 2.57.0
 (with dashboard), Transformer Engine 2.18.0, CUDA 12.9 build tools, PyArrow,
-sympy, pylatexenc and the Hugging Face CLI. Use a fresh environment per build.
+sympy, pylatexenc and the Hugging Face CLI. The strict attention core also
+imports FlashAttention 4 (`flash-attn-4`), and vime requires NumPy 1.x. APEX is
+optional. Without such an environment, build one as described under
+[Fresh environment](#fresh-environment). Use a fresh environment per build.
 The recipe uses the active environment. No public image digest was supplied.
 Record the actual image digest where applicable, driver and pip freeze with the run.
 
@@ -46,20 +50,53 @@ nvidia-smi > "$W/devices.txt"
 ```
 
 For an existing full HF snapshot at that revision, replace the download with a
-symlink to the same directory name. Preparation downloads DAPO-Math-17k,
-deduplicates by source index, maps prompt messages and ground truth to
-`prompt` and `label` for DeepScaler, and converts the 36-layer checkpoint to
-Megatron torch-dist. The runner checks the converted JSONL SHA-256 against
+symlink to the same directory name. Preparation fetches DAPO-Math-17k at a
+pinned revision and checks its SHA-256, deduplicates by source index, maps
+prompt messages and ground truth to `prompt` and `label` for DeepScaler, and
+converts the 36-layer checkpoint to Megatron torch-dist. Conversion disables
+gradient-accumulation fusion, as training does, so it needs no APEX. The saved
+weights do not depend on that flag. The runner checks the converted JSONL
+SHA-256 against
 [the upstream reproducibility record](https://github.com/RL-Align/RL-Kernel/blob/367022afdecd5cf4d9f6c0dad0a0e34c128e05d4/docs/integrations/orchestrators/vime/dense/REPRODUCTION.md).
 Do not reuse a converted checkpoint from another snapshot.
+
+### Fresh environment
+
+Right after `sources`, run [build_env.sh](build_env.sh) on a GPU node of the
+allocation. Then put the new environment first on PATH and continue without
+the two `pip install` commands. The script needs conda and a host gcc/g++ that
+CUDA 12.9 accepts. It creates `$W/env/py311` and a CUDA 12.9 toolchain in
+`$W/env/cuda129`, and builds the Transformer Engine 2.18.0 PyTorch extension,
+for which no torch 2.9.1 wheel exists. It also builds RL-Kernel and checks the
+imports. [constraints.txt](constraints.txt) holds the pins of the environment
+that ran the [h200 validation](h200-validation.md). pip then reports vLLM's
+`transformers<5` and OpenCV's NumPy 2 requirements. Both are expected.
+
+In the same shell, keep Transformer Engine on this environment's CUDA 12
+libraries for `prepare`, which imports it during conversion, and for
+`ray start`. It searches `NVRTC_HOME`, `CUDA_HOME` and `/usr/local/cuda` before
+the pip wheels. With `CUDNN_HOME` set it loads only `libcudnn.so.9`.
+
+```bash
+bash models/qwen3-8b/cuda/build_env.sh "$W"
+export PATH="$W/env/py311/bin:$PATH"
+SITE=$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+export NVRTC_HOME="$SITE/nvidia/cuda_nvrtc" CURAND_HOME="$SITE/nvidia/curand"
+unset CUDA_HOME CUDA_PATH CUDNN_HOME CUDNN_PATH
+```
 
 ## Run and verify
 
 Start a fresh local Ray head with a free dashboard port. The example reserves
 200 GB of object store as in the H100 guide. Check host RAM and /dev/shm and
-size it for the allocation. Never attach to a shared Ray head.
+size it for the allocation. Never attach to a shared Ray head. Ray workers
+need far more threads than a login node's typical soft process limit, which
+Slurm propagates into jobs by default. Under it, workers abort with
+`boost::thread_resource_error` and job submission times out with HTTP 504.
+Raise the soft limit first.
 
 ```bash
+ulimit -Su "$(ulimit -Hu)"
 ray start --head --include-dashboard=true --dashboard-host=127.0.0.1 \
   --dashboard-port=8265 --num-gpus="$GPUS" --object-store-memory=200000000000
 python3 "$R" smoke "$CFG" --work "$W"
